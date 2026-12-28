@@ -1,0 +1,355 @@
+{
+  "module_id": "SE-VOL2-M1",
+  "series": "Software Ecosystem of the Woodworking Industry",
+  "volume": "Volume II — Technical Architecture, Main Data Structure & Shop-Floor Economics",
+  "module_title": "Module 1: Software Architecture & How Systems Connect",
+  "card_title": "Module 1: Software Architecture & How Systems Connect",
+  "source_edition": "SE II_v3-1226 (Section 01)",
+  "voice": "en-US-AndrewNeural (Microsoft Edge neural TTS, rate -4%)",
+  "pass_mark_percent": 80,
+  "domain_colors": {
+    "D1": "#00A0DC",
+    "D2": "#54C0A2",
+    "D3": "#001941",
+    "D4A": "#8A4B9D",
+    "D4B": "#B27EC4"
+  },
+  "role_tracks": [
+    {
+      "id": "Machinery Sales",
+      "label": "U.S. Machinery Sales",
+      "blurb": "U.S. machinery sales experts who know U.S. shops and equipment."
+    },
+    {
+      "id": "Software Specialist",
+      "label": "International Software Specialist",
+      "blurb": "Non-U.S. woodworking software specialists learning how U.S. shops work."
+    },
+    {
+      "id": "Software Engineer",
+      "label": "Software Engineer",
+      "blurb": "U.S. software engineers new to woodworking."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "ISA-95",
+      "color": "#001941",
+      "definition": "The ANSI/ISA-95 / IEC 62264 model that gives IT and shop-floor teams one vocabulary: business systems at Level 4, operations management at Level 3, supervisory control at Level 2, and real-time machine control and sensors at Levels 0–1.",
+      "example": "A CNC spindle decides in milliseconds, while ERP purchasing works in days. Each layer runs on its own clock."
+    },
+    {
+      "term": "Software Application",
+      "color": "#00A0DC",
+      "definition": "One of the ten classes of woodworking software that span the operational domains, from CPQ and estimating through MES, WMS, SCADA, CMMS/EAM, and accounting.",
+      "example": "Engineering CAD/CAM is the Software Application that owns parametric geometry, the engineering BOM, CNC programs, and shop drawings."
+    },
+    {
+      "term": "SFT (Shop-Floor Tracking)",
+      "color": "#54C0A2",
+      "definition": "Passive shop-floor tracking. It logs scans and part location, but it will not stop an operator from running an outdated label.",
+      "example": "A scan is recorded, yet an outdated revision can still be processed."
+    },
+    {
+      "term": "MES (Manufacturing Execution)",
+      "color": "#001941",
+      "definition": "Active manufacturing execution. It sequences work, checks the live revision at scan time, and blocks invalid labels.",
+      "example": "When an outdated label is scanned, MES stops the job instead of only logging it."
+    },
+    {
+      "term": "SCADA / Machine Monitoring",
+      "color": "#475569",
+      "definition": "Supervisory monitoring that watches equipment — spindle hours, states, and faults — not customer orders.",
+      "example": "An alarm on a saw is a machine event, not an order status."
+    },
+    {
+      "term": "Integrated Suite",
+      "color": "#8A4B9D",
+      "definition": "One vendor family that takes commercial and technical responsibility for moving data across its Software Applications, typically through vendor-maintained connectors across separate databases.",
+      "example": "Fewer custom bridges and one accountable vendor, traded against tighter release coupling and vendor lock-in."
+    },
+    {
+      "term": "Best-of-Breed Stack",
+      "color": "#C2701C",
+      "definition": "Specialized applications per department, linked by APIs or middleware. Department fit is stronger, but the plant owns the interfaces permanently.",
+      "example": "A shop keeps a specialist CAD/CAM tool and connects it to a separate ERP."
+    },
+    {
+      "term": "Unified Namespace (UNS)",
+      "color": "#0E7490",
+      "definition": "An event-driven pattern, not a formal standard, using MQTT and Sparkplug over ISA-95 topics. A UNS is transport, never a System of Record. ERP still owns orders and MES still owns execution.",
+      "example": "Useful in multi-line automated factories; overkill for a small single-cell custom shop with two or three applications."
+    }
+  ],
+  "slides": [
+    {
+      "id": 1,
+      "title": "Why Software Architecture Matters",
+      "domain_badge": "MODULE 1 · OVERVIEW",
+      "badge_color": "#001941",
+      "key_points": [
+        "Volume II asks how software, shared data, and shop-floor labels carry an order from sale to shipment.",
+        "Software architecture is the blueprint for generating, storing, exchanging, and turning data into useful information.",
+        "Section 01 covers ISA-95 layers, ten Software Application classes, suite vs. best-of-breed, integration patterns, and IT/OT networks.",
+        "The goal is the right information, to the right person, at the right time."
+      ],
+      "visual": "assets/fig-II-01.png",
+      "visual_caption": "Figure II-1 — The ISA-95 Five-Layer Stack (Levels 0–4) for Woodworking Plants (Volume II)",
+      "narration_script": "Welcome to Volume Two of the Software Ecosystem of the Woodworking Industry. Volume One mapped U.S. woodworking across operational domains, operating modes, material streams, and industry subsegments. Volume Two asks the next question: how do software applications, shared data records, and shop-floor labels carry an order from sale to shipment, and what does that software really cost? This first module is Software Architecture and How Systems Connect. Software architecture is the blueprint for generating, storing, exchanging, and, most importantly, transforming data into useful information, delivered to the right recipient at the right time. We start with ISA-95, the shared vocabulary for business systems, operations management, supervisory control, and real-time machine control. Look at the five-layer stack on screen. Each layer runs on its own clock, from milliseconds on a CNC spindle to days in ERP purchasing.",
+      "role_takeaways": {
+        "Machinery Sales": "Ask where a customer's software sits, from the machine to the office, before comparing features.",
+        "Software Specialist": "ISA-95 gives U.S. IT and shop-floor teams one shared vocabulary.",
+        "Software Engineer": "Design for different clocks: machine control in milliseconds, business systems in days."
+      },
+      "glossary_terms": [
+        "ISA-95",
+        "Software Application"
+      ],
+      "audio": "audio/m1/slide-01.mp3",
+      "duration": 58.85,
+      "visual_key": "img:fig-II-01.png",
+      "audio_key": "aud:m1-slide-01",
+      "visual_src": "assets/fig-II-01.png",
+      "audio_src": "audio/slide-01.mp3"
+    },
+    {
+      "id": 2,
+      "title": "ISA-95 Layers in Practice",
+      "domain_badge": "SECTION 01 · ISA-95",
+      "badge_color": "#00A0DC",
+      "key_points": [
+        "Level 4: business systems, such as ERP and accounting.",
+        "Level 3: operations management, including CAD/CAM, MES, and shop-floor tracking.",
+        "Level 2: supervisory control and machine monitoring.",
+        "Levels 0–1: real-time machine control and sensors.",
+        "Each layer has its own role, decision cadence, and woodworking examples."
+      ],
+      "visual": "assets/fig-II-02.png",
+      "visual_caption": "Figure II-2 — ISA-95 Layers in Practice: Role, Decision Cadence & Woodworking Examples (Volume II)",
+      "narration_script": "ISA-95, also called ANSI ISA-95 or IEC 62264, lets IT and shop-floor teams share one vocabulary. Level Four is business systems. Level Three is operations management. Level Two is supervisory control. Levels Zero and One are real-time machine control and sensors. The chart on screen puts each layer next to its role, its decision cadence, and woodworking examples. That cadence matters. A machine controller reacts in milliseconds. A planning system works in shifts or days. If software treats every layer as if it ran on the same clock, handoffs break. Keep the layers distinct, and connect them with clear records rather than one giant system that tries to do every job.",
+      "role_takeaways": {
+        "Machinery Sales": "Match the conversation to the layer: a machine control issue is not the same as an ERP issue.",
+        "Software Specialist": "Use ISA-95 levels when a U.S. plant describes its software stack.",
+        "Software Engineer": "Respect each layer's cadence when you design integrations."
+      },
+      "glossary_terms": [
+        "ISA-95"
+      ],
+      "audio": "audio/m1/slide-02.mp3",
+      "duration": 46.82,
+      "visual_key": "img:fig-II-02.png",
+      "audio_key": "aud:m1-slide-02",
+      "visual_src": "assets/fig-II-02.png",
+      "audio_src": "audio/slide-02.mp3"
+    },
+    {
+      "id": 3,
+      "title": "Ten Software Application Classes",
+      "domain_badge": "SECTION 01 · APPLICATION CLASSES",
+      "badge_color": "#54C0A2",
+      "key_points": [
+        "Ten Software Application classes span the operational domains.",
+        "Order Capture is where orders are won. Order Release is where execution is planned. Order Fulfillment is where the plan gets executed.",
+        "D4A Enterprise Auxiliary covers finance, HR, and IT. D4B Production Auxiliary covers maintenance and assets.",
+        "Each class owns a core set of records, from quotes and sales BOMs to machine states and the general ledger."
+      ],
+      "visual": "assets/fig-II-03.png",
+      "visual_caption": "Figure II-3 — Ten Software Application Classes Across Four Operational Domains (Volume II)",
+      "narration_script": "Volume Two maps ten Software Application classes across the operational domains. Order Capture is where orders are won. Order Release is where execution is planned. Order Fulfillment is where the plan gets executed. Enterprise Auxiliary, D4A, covers finance, HR, and IT. Production Auxiliary, D4B, covers maintenance and assets. The ten classes are CPQ, estimating, and order intake; ERP, order management, and MRP; engineering CAD and CAM; panel optimizers and nesters; shop-floor tracking; MES; warehouse management; SCADA and machine monitoring; CMMS and EAM; and accounting, payroll, and HR. Each class owns core records. CPQ owns quotes and the sales BOM. CAD and CAM own geometry, the engineering BOM, and CNC programs. MES owns dispatch, revision checks, and the as-built record. Knowing which class owns which record keeps integrations honest.",
+      "role_takeaways": {
+        "Machinery Sales": "Name the application class and the records it owns before promising a connection.",
+        "Software Specialist": "The ten classes show how U.S. plants split software work across domains.",
+        "Software Engineer": "Treat each class as an owner of specific records, not as a vague system."
+      },
+      "glossary_terms": [
+        "Software Application"
+      ],
+      "audio": "audio/m1/slide-03.mp3",
+      "duration": 63.65,
+      "visual_key": "img:fig-II-03.png",
+      "audio_key": "aud:m1-slide-03",
+      "visual_src": "assets/fig-II-03.png",
+      "audio_src": "audio/slide-03.mp3"
+    },
+    {
+      "id": 4,
+      "title": "SFT, MES, and SCADA",
+      "domain_badge": "SECTION 01 · SHOP-FLOOR TERMS",
+      "badge_color": "#C2701C",
+      "key_points": [
+        "SFT is passive: it logs scans and part location, but will not stop an outdated label.",
+        "MES is active: it sequences work, checks the live revision at scan time, and blocks invalid labels.",
+        "SCADA watches equipment — spindle hours, states, and faults — not customer orders.",
+        "Mixing these three terms is a common source of confusion on the shop floor."
+      ],
+      "visual": "assets/fig-II-04.png",
+      "visual_caption": "Figure II-4 — Passive SFT vs. Active MES vs. Supervisory SCADA on an Outdated Scan (Volume II)",
+      "narration_script": "Three shop-floor terms cause constant confusion. Shop-floor tracking, or SFT, is passive. It logs scans and part location, but it will not stop an operator from running an outdated label. MES is active. It sequences work, checks the live revision at scan time, and blocks invalid labels. SCADA, or machine monitoring, watches equipment: spindle hours, states, and faults. It does not watch customer orders. The figure shows the same outdated scan in all three cases. SFT records it. MES blocks it. SCADA is looking at the machine, not the label. When a plant says it has tracking, ask whether the system only records scans or actually stops the wrong revision.",
+      "role_takeaways": {
+        "Machinery Sales": "If a customer says tracking, ask whether the system blocks an outdated label or only logs it.",
+        "Software Specialist": "Passive SFT, active MES, and SCADA are three different jobs.",
+        "Software Engineer": "Revision enforcement belongs in active MES, not in a scan log or a machine monitor."
+      },
+      "glossary_terms": [
+        "SFT (Shop-Floor Tracking)",
+        "MES (Manufacturing Execution)",
+        "SCADA / Machine Monitoring"
+      ],
+      "audio": "audio/m1/slide-04.mp3",
+      "duration": 44.69,
+      "visual_key": "img:fig-II-04.png",
+      "audio_key": "aud:m1-slide-04",
+      "visual_src": "assets/fig-II-04.png",
+      "audio_src": "audio/slide-04.mp3"
+    },
+    {
+      "id": 5,
+      "title": "One Suite or Best-of-Breed",
+      "domain_badge": "SECTION 01 · SOFTWARE SETUP",
+      "badge_color": "#8A4B9D",
+      "key_points": [
+        "Integrated Suite: one vendor family is accountable for moving data across its Software Applications.",
+        "That usually means vendor-maintained connectors across separate databases, not one literal shared database.",
+        "Best-of-Breed: specialized apps per department, linked by APIs or middleware.",
+        "The trade-offs are go-live speed, upgrade freedom, data ownership, and custom vs. stock fit."
+      ],
+      "visual": "assets/fig-II-05.png",
+      "visual_caption": "Figure II-5 — Two Software Topologies: Integrated Suite vs. Best-of-Breed Stack (Volume II)",
+      "narration_script": "Plants usually choose between one suite and a best-of-breed stack. An integrated suite is one vendor family that takes commercial and technical responsibility for moving data across its Software Applications. That typically happens through vendor-maintained connectors and sync contracts across separate underlying databases, not one literal shared database. You gain fewer custom point-to-point bridges and one accountable vendor on upgrades. The trade is tighter release coupling, vendor lock-in, and weaker fit where an acquired or secondary module lags. A best-of-breed stack uses specialized apps per department, linked by APIs or middleware. Department fit is stronger, but someone must own the interfaces permanently. Clear system-of-record rules still matter inside a single-vendor suite, because CAD and CAM, ERP ledgers, and shop-floor controllers keep different database profiles. The practical trade-offs are go-live speed, upgrade freedom, data ownership, and custom versus stock fit.",
+      "role_takeaways": {
+        "Machinery Sales": "Frame suite versus best-of-breed as a trade-off, not a winner.",
+        "Software Specialist": "Even one vendor suite still needs clear system-of-record rules.",
+        "Software Engineer": "Do not assume a suite means one shared database."
+      },
+      "glossary_terms": [
+        "Integrated Suite",
+        "Best-of-Breed Stack"
+      ],
+      "audio": "audio/m1/slide-05.mp3",
+      "duration": 60.82,
+      "visual_key": "img:fig-II-05.png",
+      "audio_key": "aud:m1-slide-05",
+      "visual_src": "assets/fig-II-05.png",
+      "audio_src": "audio/slide-05.mp3"
+    },
+    {
+      "id": 6,
+      "title": "Four Ways Systems Share Data",
+      "domain_badge": "SECTION 01 · INTEGRATION",
+      "badge_color": "#0E7490",
+      "key_points": [
+        "File drops are the dominant default: CSV, XML, PTX, and CNC files in shared folders.",
+        "Database views and staging tables are richer, but brittle across upgrades.",
+        "Point-to-point APIs and middleware define contracts, retries, and error logs.",
+        "A Unified Namespace is transport, never a System of Record.",
+        "OPC UA models rich machine data. MQTT publishes lightweight state events to many subscribers."
+      ],
+      "visual": "assets/fig-II-07.png",
+      "visual_caption": "Figure II-7 — Four Plant Integration Patterns: File Drops, Database Views / Staging Tables, Point-to-Point APIs & Middleware, and Unified Namespace (UNS) (Volume II)",
+      "narration_script": "Four integration patterns move plant data, from most common today to most emerging. First, file drops: CSV, XML, PTX, and CNC files in shared folders. They are cheap and simple, but failures can be silent and revision locking is weak. Second, database views and staging tables. These are richer than flat files, but brittle across software upgrades. Third, point-to-point APIs and middleware. REST APIs define clear contracts, and middleware centralizes mapping, retries, and error logs across mixed-brand machines. Fourth, the Unified Namespace, or UNS. It is an event-driven pattern, not a formal standard, using MQTT and Sparkplug over ISA-95 topics. A UNS is transport, never a System of Record. ERP still owns orders, and MES still owns execution. It helps multi-line automated factories, and it is overkill for a small single-cell custom shop with two or three applications. At the machine edge, OPC UA models rich machine data, while MQTT publishes lightweight state events to many subscribers.",
+      "role_takeaways": {
+        "Machinery Sales": "Ask how data moves today. Many shops still run on file drops.",
+        "Software Specialist": "A UNS carries events. It does not replace ERP or MES as the system of record.",
+        "Software Engineer": "Use OPC UA for machine structure and MQTT for plant-wide event distribution."
+      },
+      "glossary_terms": [
+        "Unified Namespace (UNS)"
+      ],
+      "audio": "audio/m1/slide-06.mp3",
+      "duration": 72.74,
+      "visual_key": "img:fig-II-07.png",
+      "audio_key": "aud:m1-slide-06",
+      "visual_src": "assets/fig-II-07.png",
+      "audio_src": "audio/slide-06.mp3"
+    },
+    {
+      "id": 7,
+      "title": "Office IT vs. Shop-Floor OT",
+      "domain_badge": "SECTION 01 · IT / OT",
+      "badge_color": "#001941",
+      "key_points": [
+        "Office PCs patch monthly. CNC controllers and saws often run a decade or more on frozen systems.",
+        "Four zones: Office IT, Engineering / CAD-CAM, a Boundary Zone, and isolated Shop-Floor OT.",
+        "Controllers pull released files read-only. Machine telemetry flows outbound only.",
+        "The number-one shop-floor rule: local cell and MES execution must keep running if the office link drops."
+      ],
+      "visual": "assets/fig-II-10.png",
+      "visual_caption": "Figure II-10 — Four Segmented IT/OT Plant Network Zones & Outbound-Only Telemetry (Volume II)",
+      "narration_script": "Office IT and shop-floor OT are not the same job. Office PCs patch monthly and turn over every few years. CNC controllers and saws run a decade or more on frozen operating systems that cannot take routine patches safely. Office IT cares about confidentiality and availability of business data. Shop-floor OT cares about safety, uptime, and deterministic machine control. Volume Two segments traffic into four zones: Office IT, Engineering and CAD-CAM, a Boundary Zone, and isolated Shop-Floor OT. Controllers pull released files read-only. Machine telemetry flows outbound only. Vendor remote support runs through a time-boxed, logged gateway. The number-one shop-floor rule is simple: local cell and MES execution must keep running if the office or ERP link drops. Keep released batches, CNC programs, and scan queues inside the shop boundary, and keep at least one offline or immutable controller backup.",
+      "role_takeaways": {
+        "Machinery Sales": "A network design that stops the saw when the office link drops is a shop-floor risk.",
+        "Software Specialist": "U.S. plants separate office IT from shop-floor OT because the machines cannot be patched like PCs.",
+        "Software Engineer": "Keep execution local, pull released files read-only, and send telemetry outbound only."
+      },
+      "glossary_terms": [
+        "ISA-95",
+        "MES (Manufacturing Execution)"
+      ],
+      "audio": "audio/m1/slide-07.mp3",
+      "duration": 61.75,
+      "visual_key": "img:fig-II-10.png",
+      "audio_key": "aud:m1-slide-07",
+      "visual_src": "assets/fig-II-10.png",
+      "audio_src": "audio/slide-07.mp3"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does ISA-95 give IT and shop-floor teams?",
+      "options": [
+        "A single shared database for every application",
+        "One shared vocabulary for business systems, operations, supervisory control, and machine control",
+        "A rule that office PCs and CNC controllers must be patched the same way",
+        "A replacement for the Main Data Structure"
+      ],
+      "answer": 1,
+      "explanation": "ISA-95 maps business systems to Level 4, operations management to Level 3, supervisory control to Level 2, and real-time machine control and sensors to Levels 0–1."
+    },
+    {
+      "question": "What is the difference between passive SFT and active MES on an outdated scan?",
+      "options": [
+        "SFT blocks the label, and MES only logs it",
+        "Both watch spindle hours, not orders",
+        "SFT logs the scan but will not stop an outdated label; MES checks the live revision and blocks invalid labels",
+        "SCADA sequences the customer order"
+      ],
+      "answer": 2,
+      "explanation": "SFT is passive. MES is active and blocks invalid labels. SCADA watches equipment, not customer orders."
+    },
+    {
+      "question": "Which statement about an integrated suite is accurate?",
+      "options": [
+        "It always uses one literal shared database",
+        "One vendor family is accountable for moving data, typically through connectors across separate databases",
+        "It removes the need for system-of-record rules",
+        "It is the same thing as a Unified Namespace"
+      ],
+      "answer": 1,
+      "explanation": "An integrated suite usually connects separate underlying databases through vendor-maintained connectors. Clear system-of-record rules still matter."
+    },
+    {
+      "question": "What is a Unified Namespace?",
+      "options": [
+        "The System of Record for orders",
+        "An event-driven transport pattern; ERP still owns orders and MES still owns execution",
+        "A barcode label standard",
+        "A licensing model"
+      ],
+      "answer": 1,
+      "explanation": "A UNS is transport, never a System of Record. It is useful in multi-line automated factories and often overkill for a small single-cell shop."
+    },
+    {
+      "question": "What is the number-one shop-floor rule for IT/OT networks?",
+      "options": [
+        "Stop the cell whenever the office link drops",
+        "Local cell and MES execution must keep running if the WAN or office link drops",
+        "Send machine telemetry inbound into the controllers",
+        "Patch CNC controllers on the same monthly cycle as office PCs"
+      ],
+      "answer": 1,
+      "explanation": "Keep released batches, CNC programs, and scan queues inside the shop boundary so production continues if the office link drops."
+    }
+  ],
+  "total_duration": 409.32,
+  "audio_engine": "edge-tts, voice en-US-AndrewNeural, rate -4%"
+}

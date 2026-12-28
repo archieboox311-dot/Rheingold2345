@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SE Volume II · Module 1: Software Architecture & How Systems Connect</title>
+<style>
+
+@font-face{font-family:Inter;src:url("assets/fonts/Inter.ttf") format("truetype");font-weight:100 900;font-style:normal}
+@font-face{font-family:"IBM Plex Mono";src:url("assets/fonts/IBMPlexMono-Regular.ttf") format("truetype");font-weight:400}
+@font-face{font-family:"IBM Plex Mono";src:url("assets/fonts/IBMPlexMono-Medium.ttf") format("truetype");font-weight:500}
+@font-face{font-family:"IBM Plex Mono";src:url("assets/fonts/IBMPlexMono-SemiBold.ttf") format("truetype");font-weight:600 700}
+
+:root{
+  --d1:#00A0DC; --d2:#54C0A2; --d3:#001941; --d4a:#8A4B9D; --d4b:#B27EC4;
+  --ink:#0F172A; --body:#334155; --muted:#64748B; --line:#E2E8F0; --bg:#F4F6F9; --card:#FFFFFF;
+  --amber:#C2701C;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer}
+.mono{font-family:"IBM Plex Mono",monospace}
+.app{display:flex;flex-direction:column;height:100vh;min-height:720px}
+/* header */
+.top{display:flex;align-items:center;gap:18px;padding:12px 28px;background:#fff;border-bottom:1px solid var(--line)}
+.brand{display:flex;flex-direction:column;gap:3px;min-width:0;padding:2px 0}
+.brand .kicker{font-family:"IBM Plex Mono",monospace;font-size:11px;line-height:1.5;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;white-space:nowrap}
+.brand .mtitle{font-size:16px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spacer{flex:1}
+.tracks{display:flex;align-items:center;gap:8px}
+.tracks .lbl{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-right:2px}
+.track{border:1px solid var(--line);background:#fff;color:var(--body);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:550;transition:.15s}
+.track:hover{border-color:#94A3B8}
+.track.on{background:var(--d3);border-color:var(--d3);color:#fff}
+.gbtn{display:flex;align-items:center;gap:7px;border:1px solid var(--d3);background:#fff;color:var(--d3);border-radius:8px;padding:8px 14px;font-size:13px;font-weight:600}
+.gbtn:hover{background:#F1F5F9}
+.progress{height:4px;background:#E2E8F0}
+.progress > div{height:100%;background:linear-gradient(90deg,var(--d1),var(--d2));width:0;transition:width .3s}
+/* body */
+.main{flex:1;display:grid;grid-template-columns:236px 1fr;min-height:0}
+.nav{background:#fff;border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px;overflow:auto}
+.nav .lbl{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;padding:0 10px 8px}
+.navitem{display:flex;gap:10px;align-items:flex-start;border:0;background:transparent;text-align:left;padding:10px;border-radius:8px;color:var(--body);font-size:13.5px;line-height:1.35}
+.navitem:hover{background:#F1F5F9}
+.navitem.on{background:#EEF6FB;color:var(--ink);font-weight:600;box-shadow:inset 3px 0 0 var(--d1)}
+.navitem .n{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);padding-top:1px;min-width:20px}
+.navitem.done .n{color:var(--d2)}
+.navitem.done .n::after{content:""}
+.nav .foot{margin-top:auto;padding:12px 10px 0;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.5}
+.stage{overflow:auto;padding:22px 28px 18px;min-height:0}
+.slide{display:grid;grid-template-columns:minmax(340px,34%) 1fr;gap:22px;height:100%;min-height:0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 22px 18px;display:flex;flex-direction:column;min-height:0;overflow:auto}
+.badge{align-self:flex-start;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;font-weight:600;padding:5px 10px;border-radius:6px;color:#fff;margin-bottom:12px}
+.slide h1{font-size:25px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em;font-weight:700}
+.slideno{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);margin-bottom:14px}
+ul.kp{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+ul.kp li{position:relative;padding-left:18px;font-size:14.5px;line-height:1.45;color:var(--body)}
+ul.kp li::before{content:"";position:absolute;left:0;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--accent,var(--d1))}
+.terms{margin-top:auto;padding-top:16px}
+.panel.compact ul.kp{gap:7px}
+.panel.compact ul.kp li{font-size:13.5px}
+.panel.compact .terms{padding-top:10px}
+.panel.compact h1{font-size:23px}
+.panel.compact2{padding:14px 16px 12px}
+.panel.compact2 .badge{margin-bottom:8px}
+.panel.compact2 h1{font-size:21px}
+.panel.compact2 .slideno{margin-bottom:8px}
+.panel.compact2 ul.kp{gap:5px}
+.panel.compact2 ul.kp li{font-size:12.5px;line-height:1.35}
+.panel.compact2 .terms{padding-top:8px}
+.panel.compact2 .chip{font-size:11.5px;padding:3px 8px 3px 7px}
+.terms .lbl,.take .lbl{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#F8FAFC;border-radius:999px;padding:5px 10px 5px 8px;font-size:12.5px;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.chip i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.chip:hover{border-color:#94A3B8;background:#fff}
+.fig{background:#fff;border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.figbox{flex:1;display:flex;align-items:center;justify-content:center;padding:14px 16px 6px;min-height:0;cursor:zoom-in}
+.figbox img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.cap{font-size:12.5px;font-style:italic;font-weight:700;color:#000;padding:6px 18px 12px;text-align:center}
+.transcript{margin:0 18px 14px;border-top:1px dashed var(--line);padding-top:10px;max-height:150px;overflow:auto}
+.transcript .lbl{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
+.transcript p{margin:0;font-size:13.5px;line-height:1.55;color:var(--body)}
+/* takeaway + player */
+.take{display:flex;align-items:center;gap:14px;margin:0 28px;padding:10px 18px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--d3);border-radius:10px}
+.take .who{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--d3);font-weight:600;white-space:nowrap}
+.take .txt{font-size:14px;color:var(--body)}
+.player{display:flex;align-items:center;gap:14px;padding:12px 28px 14px;background:#fff;border-top:1px solid var(--line);margin-top:12px}
+.pbtn{border:1px solid var(--line);background:#fff;border-radius:8px;height:38px;min-width:38px;padding:0 12px;font-size:13px;font-weight:600;color:var(--d3);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.pbtn:hover{background:#F1F5F9}
+.pbtn.play{background:var(--d3);border-color:var(--d3);color:#fff;width:46px;border-radius:50%;height:46px;min-width:46px}
+.pbtn.on{background:#EEF6FB;border-color:var(--d1);color:#0369A1}
+.time{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);min-width:92px;text-align:center}
+input[type=range].scrub{flex:1;accent-color:var(--d1);height:6px}
+.speed{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.speed button{border:0;background:#fff;padding:0 10px;height:36px;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--body)}
+.speed button.on{background:var(--d3);color:#fff}
+.toggle{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--body);user-select:none}
+.switch{width:34px;height:20px;border-radius:999px;background:#CBD5E1;position:relative;transition:.15s;border:0;padding:0}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.switch.on{background:var(--d2)}
+.switch.on::after{left:16px}
+/* glossary drawer */
+.scrim{position:fixed;inset:0;background:rgba(15,23,42,.35);opacity:0;pointer-events:none;transition:.2s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:440px;max-width:92vw;background:#fff;box-shadow:-12px 0 40px rgba(15,23,42,.18);transform:translateX(105%);transition:transform .25s;z-index:50;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.drawer header{display:flex;align-items:center;justify-content:space-between;padding:20px 22px 14px;border-bottom:1px solid var(--line)}
+.drawer header .kicker{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.drawer h2{margin:2px 0 0;font-size:20px}
+.drawer .close{border:1px solid var(--line);background:#fff;border-radius:8px;width:34px;height:34px;font-size:18px;color:var(--body)}
+.drawer .list{overflow:auto;padding:14px 22px 24px;display:flex;flex-direction:column;gap:12px}
+.gterm{border:1px solid var(--line);border-radius:12px;padding:14px 16px;border-left:5px solid #94A3B8}
+.gterm.focus{box-shadow:0 0 0 3px rgba(0,160,220,.25)}
+.gterm h3{margin:0 0 6px;font-size:15.5px}
+.gterm p{margin:0 0 6px;font-size:13.5px;line-height:1.5;color:var(--body)}
+.gterm .ex{font-size:12.5px;color:var(--muted);line-height:1.45}
+.gterm .ex b{color:var(--body);font-weight:600}
+/* quiz */
+.quiz{max-width:980px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px 34px}
+.quiz .kicker{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.quiz h1{font-size:26px;margin:6px 0 4px}
+.quiz .sub{color:var(--muted);font-size:14px;margin-bottom:18px}
+.qdots{display:flex;gap:6px;margin-bottom:18px}
+.qdots span{height:6px;flex:1;border-radius:3px;background:#E2E8F0}
+.qdots span.ok{background:var(--d2)}
+.qdots span.bad{background:#E11D48}
+.qdots span.cur{background:var(--d1)}
+.qnum{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--d1);font-weight:600}
+.qtext{font-size:20px;font-weight:650;margin:6px 0 16px;line-height:1.3}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:13px 16px;font-size:15px;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--d1);background:#F8FCFF}
+.opt .k{font-family:"IBM Plex Mono",monospace;font-size:12px;width:26px;height:26px;border-radius:6px;background:#F1F5F9;display:inline-flex;align-items:center;justify-content:center;color:var(--body);flex:none}
+.opt.correct{border-color:var(--d2);background:#F0FBF7}
+.opt.correct .k{background:var(--d2);color:#fff}
+.opt.wrong{border-color:#E11D48;background:#FFF1F3}
+.opt.wrong .k{background:#E11D48;color:#fff}
+.opt:disabled{cursor:default}
+.feedback{margin-top:16px;border-radius:10px;padding:13px 16px;font-size:14.5px;line-height:1.5}
+.feedback.ok{background:#F0FBF7;border:1px solid #BFE8DA;color:#0F5132}
+.feedback.bad{background:#FFF1F3;border:1px solid #FECDD3;color:#881337}
+.qactions{display:flex;justify-content:flex-end;margin-top:18px}
+.primary{background:var(--d3);color:#fff;border:0;border-radius:9px;padding:11px 20px;font-size:14px;font-weight:600}
+.primary:disabled{opacity:.4;cursor:default}
+.secondary{background:#fff;color:var(--d3);border:1px solid var(--d3);border-radius:9px;padding:10px 18px;font-size:14px;font-weight:600}
+/* completion */
+.done-wrap{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:1080px;margin:0 auto;align-items:stretch}
+.cert{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:34px 34px 30px;text-align:center;overflow:hidden}
+.cert::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:linear-gradient(90deg,var(--d1) 0 25%,var(--d2) 25% 50%,var(--d3) 50% 75%,var(--d4a) 75% 88%,var(--d4b) 88% 100%)}
+.cert .seal{width:74px;height:74px;border-radius:50%;margin:8px auto 14px;display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff;background:var(--d2)}
+.cert.fail .seal{background:var(--amber)}
+.cert .kicker{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.cert h2{font-size:24px;margin:8px 0 4px}
+.cert .course{font-size:15px;color:var(--body);margin:0 0 16px}
+.cert .score{font-family:"IBM Plex Mono",monospace;font-size:40px;font-weight:600;color:var(--d3)}
+.cert .status{display:inline-block;margin-top:8px;padding:5px 12px;border-radius:999px;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;background:#F0FBF7;color:#0F5132;border:1px solid #BFE8DA}
+.cert.fail .status{background:#FFF7ED;color:#9A3412;border-color:#FED7AA}
+.cert .meta{margin-top:18px;font-size:12.5px;color:var(--muted);line-height:1.6}
+.review{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px 26px;overflow:auto}
+.review h3{margin:0 0 12px;font-size:17px}
+.rv{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.45;color:var(--body)}
+.rv .m{flex:none;width:22px;height:22px;border-radius:50%;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.rv .m.ok{background:var(--d2)} .rv .m.bad{background:#E11D48}
+.review .acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.lmsnote{margin-top:12px;font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted)}
+/* lightbox */
+.lb{position:fixed;inset:0;background:rgba(15,23,42,.85);display:none;align-items:center;justify-content:center;z-index:60;padding:30px;cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:100%;background:#fff;border-radius:8px}
+.hidden{display:none!important}
+.player.quizmode{display:none}
+.take.quizmode{margin-bottom:16px}
+@media (max-width:1100px){.slide{grid-template-columns:1fr;height:auto}.main{grid-template-columns:190px 1fr}.figbox{min-height:360px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="kicker">Software Ecosystem of the Woodworking Industry · Volume II</div>
+      <div class="mtitle">Module 1 · Software Architecture & How Systems Connect</div>
+    </div>
+    <div class="spacer"></div>
+    <div class="tracks" id="tracks"><span class="lbl">Your track</span></div>
+    <button class="gbtn" id="glossaryBtn" aria-label="Open glossary">☰ Glossary</button>
+  </header>
+  <div class="progress"><div id="progressBar"></div></div>
+  <div class="main">
+    <nav class="nav" id="nav"><div class="lbl">Lesson</div></nav>
+    <section class="stage" id="stage"></section>
+  </div>
+  <div class="take" id="take"></div>
+  <div class="player" id="player">
+    <button class="pbtn" id="prevBtn" title="Previous slide">◀</button>
+    <button class="pbtn play" id="playBtn" title="Play / pause" aria-label="Play">▶</button>
+    <button class="pbtn" id="nextBtn" title="Next slide">▶|</button>
+    <span class="time" id="timeLbl">0:00 / 0:00</span>
+    <input type="range" class="scrub" id="scrub" min="0" max="1000" value="0" aria-label="Timeline">
+    <div class="speed" id="speed"><button data-s="1">1.0x</button><button data-s="1.25">1.25x</button><button data-s="1.5">1.5x</button><button data-s="2">2.0x</button></div>
+    <label class="toggle"><button class="switch" id="autoSw" aria-label="Auto-advance"></button>Auto-advance</label>
+    <button class="pbtn" id="transcriptBtn">Transcript</button>
+  </div>
+</div>
+<audio id="audio" preload="auto"></audio>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Glossary">
+  <header><div><div class="kicker">Series Glossary</div><h2>Key Terms · Module 1</h2></div><button class="close" id="drawerClose" aria-label="Close glossary">×</button></header>
+  <div class="list" id="glossaryList"></div>
+</aside>
+<div class="lb" id="lb"><img id="lbImg" alt=""></div>
+
+<script>
+window.MODULE = {"module_id": "SE-VOL2-M1", "series": "Software Ecosystem of the Woodworking Industry", "volume": "Volume II — Technical Architecture, Main Data Structure & Shop-Floor Economics", "module_title": "Module 1: Software Architecture & How Systems Connect", "card_title": "Module 1: Software Architecture & How Systems Connect", "source_edition": "SE II_v3-1226 (Section 01)", "voice": "en-US-AndrewNeural (Microsoft Edge neural TTS, rate -4%)", "pass_mark_percent": 80, "domain_colors": {"D1": "#00A0DC", "D2": "#54C0A2", "D3": "#001941", "D4A": "#8A4B9D", "D4B": "#B27EC4"}, "role_tracks": [{"id": "Machinery Sales", "label": "U.S. Machinery Sales", "blurb": "U.S. machinery sales experts who know U.S. shops and equipment."}, {"id": "Software Specialist", "label": "International Software Specialist", "blurb": "Non-U.S. woodworking software specialists learning how U.S. shops work."}, {"id": "Software Engineer", "label": "Software Engineer", "blurb": "U.S. software engineers new to woodworking."}], "glossary": [{"term": "ISA-95", "color": "#001941", "definition": "The ANSI/ISA-95 / IEC 62264 model that gives IT and shop-floor teams one vocabulary: business systems at Level 4, operations management at Level 3, supervisory control at Level 2, and real-time machine control and sensors at Levels 0–1.", "example": "A CNC spindle decides in milliseconds, while ERP purchasing works in days. Each layer runs on its own clock."}, {"term": "Software Application", "color": "#00A0DC", "definition": "One of the ten classes of woodworking software that span the operational domains, from CPQ and estimating through MES, WMS, SCADA, CMMS/EAM, and accounting.", "example": "Engineering CAD/CAM is the Software Application that owns parametric geometry, the engineering BOM, CNC programs, and shop drawings."}, {"term": "SFT (Shop-Floor Tracking)", "color": "#54C0A2", "definition": "Passive shop-floor tracking. It logs scans and part location, but it will not stop an operator from running an outdated label.", "example": "A scan is recorded, yet an outdated revision can still be processed."}, {"term": "MES (Manufacturing Execution)", "color": "#001941", "definition": "Active manufacturing execution. It sequences work, checks the live revision at scan time, and blocks invalid labels.", "example": "When an outdated label is scanned, MES stops the job instead of only logging it."}, {"term": "SCADA / Machine Monitoring", "color": "#475569", "definition": "Supervisory monitoring that watches equipment — spindle hours, states, and faults — not customer orders.", "example": "An alarm on a saw is a machine event, not an order status."}, {"term": "Integrated Suite", "color": "#8A4B9D", "definition": "One vendor family that takes commercial and technical responsibility for moving data across its Software Applications, typically through vendor-maintained connectors across separate databases.", "example": "Fewer custom bridges and one accountable vendor, traded against tighter release coupling and vendor lock-in."}, {"term": "Best-of-Breed Stack", "color": "#C2701C", "definition": "Specialized applications per department, linked by APIs or middleware. Department fit is stronger, but the plant owns the interfaces permanently.", "example": "A shop keeps a specialist CAD/CAM tool and connects it to a separate ERP."}, {"term": "Unified Namespace (UNS)", "color": "#0E7490", "definition": "An event-driven pattern, not a formal standard, using MQTT and Sparkplug over ISA-95 topics. A UNS is transport, never a System of Record. ERP still owns orders and MES still owns execution.", "example": "Useful in multi-line automated factories; overkill for a small single-cell custom shop with two or three applications."}], "slides": [{"id": 1, "title": "Why Software Architecture Matters", "domain_badge": "MODULE 1 · OVERVIEW", "badge_color": "#001941", "key_points": ["Volume II asks how software, shared data, and shop-floor labels carry an order from sale to shipment.", "Software architecture is the blueprint for generating, storing, exchanging, and turning data into useful information.", "Section 01 covers ISA-95 layers, ten Software Application classes, suite vs. best-of-breed, integration patterns, and IT/OT networks.", "The goal is the right information, to the right person, at the right time."], "visual": "assets/fig-II-01.png", "visual_caption": "Figure II-1 — The ISA-95 Five-Layer Stack (Levels 0–4) for Woodworking Plants (Volume II)", "narration_script": "Welcome to Volume Two of the Software Ecosystem of the Woodworking Industry. Volume One mapped U.S. woodworking across operational domains, operating modes, material streams, and industry subsegments. Volume Two asks the next question: how do software applications, shared data records, and shop-floor labels carry an order from sale to shipment, and what does that software really cost? This first module is Software Architecture and How Systems Connect. Software architecture is the blueprint for generating, storing, exchanging, and, most importantly, transforming data into useful information, delivered to the right recipient at the right time. We start with ISA-95, the shared vocabulary for business systems, operations management, supervisory control, and real-time machine control. Look at the five-layer stack on screen. Each layer runs on its own clock, from milliseconds on a CNC spindle to days in ERP purchasing.", "role_takeaways": {"Machinery Sales": "Ask where a customer's software sits, from the machine to the office, before comparing features.", "Software Specialist": "ISA-95 gives U.S. IT and shop-floor teams one shared vocabulary.", "Software Engineer": "Design for different clocks: machine control in milliseconds, business systems in days."}, "glossary_terms": ["ISA-95", "Software Application"], "audio": "audio/m1/slide-01.mp3", "duration": 58.85, "visual_key": "img:fig-II-01.png", "audio_key": "aud:m1-slide-01", "visual_src": "assets/fig-II-01.png", "audio_src": "audio/slide-01.mp3"}, {"id": 2, "title": "ISA-95 Layers in Practice", "domain_badge": "SECTION 01 · ISA-95", "badge_color": "#00A0DC", "key_points": ["Level 4: business systems, such as ERP and accounting.", "Level 3: operations management, including CAD/CAM, MES, and shop-floor tracking.", "Level 2: supervisory control and machine monitoring.", "Levels 0–1: real-time machine control and sensors.", "Each layer has its own role, decision cadence, and woodworking examples."], "visual": "assets/fig-II-02.png", "visual_caption": "Figure II-2 — ISA-95 Layers in Practice: Role, Decision Cadence & Woodworking Examples (Volume II)", "narration_script": "ISA-95, also called ANSI ISA-95 or IEC 62264, lets IT and shop-floor teams share one vocabulary. Level Four is business systems. Level Three is operations management. Level Two is supervisory control. Levels Zero and One are real-time machine control and sensors. The chart on screen puts each layer next to its role, its decision cadence, and woodworking examples. That cadence matters. A machine controller reacts in milliseconds. A planning system works in shifts or days. If software treats every layer as if it ran on the same clock, handoffs break. Keep the layers distinct, and connect them with clear records rather than one giant system that tries to do every job.", "role_takeaways": {"Machinery Sales": "Match the conversation to the layer: a machine control issue is not the same as an ERP issue.", "Software Specialist": "Use ISA-95 levels when a U.S. plant describes its software stack.", "Software Engineer": "Respect each layer's cadence when you design integrations."}, "glossary_terms": ["ISA-95"], "audio": "audio/m1/slide-02.mp3", "duration": 46.82, "visual_key": "img:fig-II-02.png", "audio_key": "aud:m1-slide-02", "visual_src": "assets/fig-II-02.png", "audio_src": "audio/slide-02.mp3"}, {"id": 3, "title": "Ten Software Application Classes", "domain_badge": "SECTION 01 · APPLICATION CLASSES", "badge_color": "#54C0A2", "key_points": ["Ten Software Application classes span the operational domains.", "Order Capture is where orders are won. Order Release is where execution is planned. Order Fulfillment is where the plan gets executed.", "D4A Enterprise Auxiliary covers finance, HR, and IT. D4B Production Auxiliary covers maintenance and assets.", "Each class owns a core set of records, from quotes and sales BOMs to machine states and the general ledger."], "visual": "assets/fig-II-03.png", "visual_caption": "Figure II-3 — Ten Software Application Classes Across Four Operational Domains (Volume II)", "narration_script": "Volume Two maps ten Software Application classes across the operational domains. Order Capture is where orders are won. Order Release is where execution is planned. Order Fulfillment is where the plan gets executed. Enterprise Auxiliary, D4A, covers finance, HR, and IT. Production Auxiliary, D4B, covers maintenance and assets. The ten classes are CPQ, estimating, and order intake; ERP, order management, and MRP; engineering CAD and CAM; panel optimizers and nesters; shop-floor tracking; MES; warehouse management; SCADA and machine monitoring; CMMS and EAM; and accounting, payroll, and HR. Each class owns core records. CPQ owns quotes and the sales BOM. CAD and CAM own geometry, the engineering BOM, and CNC programs. MES owns dispatch, revision checks, and the as-built record. Knowing which class owns which record keeps integrations honest.", "role_takeaways": {"Machinery Sales": "Name the application class and the records it owns before promising a connection.", "Software Specialist": "The ten classes show how U.S. plants split software work across domains.", "Software Engineer": "Treat each class as an owner of specific records, not as a vague system."}, "glossary_terms": ["Software Application"], "audio": "audio/m1/slide-03.mp3", "duration": 63.65, "visual_key": "img:fig-II-03.png", "audio_key": "aud:m1-slide-03", "visual_src": "assets/fig-II-03.png", "audio_src": "audio/slide-03.mp3"}, {"id": 4, "title": "SFT, MES, and SCADA", "domain_badge": "SECTION 01 · SHOP-FLOOR TERMS", "badge_color": "#C2701C", "key_points": ["SFT is passive: it logs scans and part location, but will not stop an outdated label.", "MES is active: it sequences work, checks the live revision at scan time, and blocks invalid labels.", "SCADA watches equipment — spindle hours, states, and faults — not customer orders.", "Mixing these three terms is a common source of confusion on the shop floor."], "visual": "assets/fig-II-04.png", "visual_caption": "Figure II-4 — Passive SFT vs. Active MES vs. Supervisory SCADA on an Outdated Scan (Volume II)", "narration_script": "Three shop-floor terms cause constant confusion. Shop-floor tracking, or SFT, is passive. It logs scans and part location, but it will not stop an operator from running an outdated label. MES is active. It sequences work, checks the live revision at scan time, and blocks invalid labels. SCADA, or machine monitoring, watches equipment: spindle hours, states, and faults. It does not watch customer orders. The figure shows the same outdated scan in all three cases. SFT records it. MES blocks it. SCADA is looking at the machine, not the label. When a plant says it has tracking, ask whether the system only records scans or actually stops the wrong revision.", "role_takeaways": {"Machinery Sales": "If a customer says tracking, ask whether the system blocks an outdated label or only logs it.", "Software Specialist": "Passive SFT, active MES, and SCADA are three different jobs.", "Software Engineer": "Revision enforcement belongs in active MES, not in a scan log or a machine monitor."}, "glossary_terms": ["SFT (Shop-Floor Tracking)", "MES (Manufacturing Execution)", "SCADA / Machine Monitoring"], "audio": "audio/m1/slide-04.mp3", "duration": 44.69, "visual_key": "img:fig-II-04.png", "audio_key": "aud:m1-slide-04", "visual_src": "assets/fig-II-04.png", "audio_src": "audio/slide-04.mp3"}, {"id": 5, "title": "One Suite or Best-of-Breed", "domain_badge": "SECTION 01 · SOFTWARE SETUP", "badge_color": "#8A4B9D", "key_points": ["Integrated Suite: one vendor family is accountable for moving data across its Software Applications.", "That usually means vendor-maintained connectors across separate databases, not one literal shared database.", "Best-of-Breed: specialized apps per department, linked by APIs or middleware.", "The trade-offs are go-live speed, upgrade freedom, data ownership, and custom vs. stock fit."], "visual": "assets/fig-II-05.png", "visual_caption": "Figure II-5 — Two Software Topologies: Integrated Suite vs. Best-of-Breed Stack (Volume II)", "narration_script": "Plants usually choose between one suite and a best-of-breed stack. An integrated suite is one vendor family that takes commercial and technical responsibility for moving data across its Software Applications. That typically happens through vendor-maintained connectors and sync contracts across separate underlying databases, not one literal shared database. You gain fewer custom point-to-point bridges and one accountable vendor on upgrades. The trade is tighter release coupling, vendor lock-in, and weaker fit where an acquired or secondary module lags. A best-of-breed stack uses specialized apps per department, linked by APIs or middleware. Department fit is stronger, but someone must own the interfaces permanently. Clear system-of-record rules still matter inside a single-vendor suite, because CAD and CAM, ERP ledgers, and shop-floor controllers keep different database profiles. The practical trade-offs are go-live speed, upgrade freedom, data ownership, and custom versus stock fit.", "role_takeaways": {"Machinery Sales": "Frame suite versus best-of-breed as a trade-off, not a winner.", "Software Specialist": "Even one vendor suite still needs clear system-of-record rules.", "Software Engineer": "Do not assume a suite means one shared database."}, "glossary_terms": ["Integrated Suite", "Best-of-Breed Stack"], "audio": "audio/m1/slide-05.mp3", "duration": 60.82, "visual_key": "img:fig-II-05.png", "audio_key": "aud:m1-slide-05", "visual_src": "assets/fig-II-05.png", "audio_src": "audio/slide-05.mp3"}, {"id": 6, "title": "Four Ways Systems Share Data", "domain_badge": "SECTION 01 · INTEGRATION", "badge_color": "#0E7490", "key_points": ["File drops are the dominant default: CSV, XML, PTX, and CNC files in shared folders.", "Database views and staging tables are richer, but brittle across upgrades.", "Point-to-point APIs and middleware define contracts, retries, and error logs.", "A Unified Namespace is transport, never a System of Record.", "OPC UA models rich machine data. MQTT publishes lightweight state events to many subscribers."], "visual": "assets/fig-II-07.png", "visual_caption": "Figure II-7 — Four Plant Integration Patterns: File Drops, Database Views / Staging Tables, Point-to-Point APIs & Middleware, and Unified Namespace (UNS) (Volume II)", "narration_script": "Four integration patterns move plant data, from most common today to most emerging. First, file drops: CSV, XML, PTX, and CNC files in shared folders. They are cheap and simple, but failures can be silent and revision locking is weak. Second, database views and staging tables. These are richer than flat files, but brittle across software upgrades. Third, point-to-point APIs and middleware. REST APIs define clear contracts, and middleware centralizes mapping, retries, and error logs across mixed-brand machines. Fourth, the Unified Namespace, or UNS. It is an event-driven pattern, not a formal standard, using MQTT and Sparkplug over ISA-95 topics. A UNS is transport, never a System of Record. ERP still owns orders, and MES still owns execution. It helps multi-line automated factories, and it is overkill for a small single-cell custom shop with two or three applications. At the machine edge, OPC UA models rich machine data, while MQTT publishes lightweight state events to many subscribers.", "role_takeaways": {"Machinery Sales": "Ask how data moves today. Many shops still run on file drops.", "Software Specialist": "A UNS carries events. It does not replace ERP or MES as the system of record.", "Software Engineer": "Use OPC UA for machine structure and MQTT for plant-wide event distribution."}, "glossary_terms": ["Unified Namespace (UNS)"], "audio": "audio/m1/slide-06.mp3", "duration": 72.74, "visual_key": "img:fig-II-07.png", "audio_key": "aud:m1-slide-06", "visual_src": "assets/fig-II-07.png", "audio_src": "audio/slide-06.mp3"}, {"id": 7, "title": "Office IT vs. Shop-Floor OT", "domain_badge": "SECTION 01 · IT / OT", "badge_color": "#001941", "key_points": ["Office PCs patch monthly. CNC controllers and saws often run a decade or more on frozen systems.", "Four zones: Office IT, Engineering / CAD-CAM, a Boundary Zone, and isolated Shop-Floor OT.", "Controllers pull released files read-only. Machine telemetry flows outbound only.", "The number-one shop-floor rule: local cell and MES execution must keep running if the office link drops."], "visual": "assets/fig-II-10.png", "visual_caption": "Figure II-10 — Four Segmented IT/OT Plant Network Zones & Outbound-Only Telemetry (Volume II)", "narration_script": "Office IT and shop-floor OT are not the same job. Office PCs patch monthly and turn over every few years. CNC controllers and saws run a decade or more on frozen operating systems that cannot take routine patches safely. Office IT cares about confidentiality and availability of business data. Shop-floor OT cares about safety, uptime, and deterministic machine control. Volume Two segments traffic into four zones: Office IT, Engineering and CAD-CAM, a Boundary Zone, and isolated Shop-Floor OT. Controllers pull released files read-only. Machine telemetry flows outbound only. Vendor remote support runs through a time-boxed, logged gateway. The number-one shop-floor rule is simple: local cell and MES execution must keep running if the office or ERP link drops. Keep released batches, CNC programs, and scan queues inside the shop boundary, and keep at least one offline or immutable controller backup.", "role_takeaways": {"Machinery Sales": "A network design that stops the saw when the office link drops is a shop-floor risk.", "Software Specialist": "U.S. plants separate office IT from shop-floor OT because the machines cannot be patched like PCs.", "Software Engineer": "Keep execution local, pull released files read-only, and send telemetry outbound only."}, "glossary_terms": ["ISA-95", "MES (Manufacturing Execution)"], "audio": "audio/m1/slide-07.mp3", "duration": 61.75, "visual_key": "img:fig-II-10.png", "audio_key": "aud:m1-slide-07", "visual_src": "assets/fig-II-10.png", "audio_src": "audio/slide-07.mp3"}], "quiz": [{"question": "What does ISA-95 give IT and shop-floor teams?", "options": ["A single shared database for every application", "One shared vocabulary for business systems, operations, supervisory control, and machine control", "A rule that office PCs and CNC controllers must be patched the same way", "A replacement for the Main Data Structure"], "answer": 1, "explanation": "ISA-95 maps business systems to Level 4, operations management to Level 3, supervisory control to Level 2, and real-time machine control and sensors to Levels 0–1."}, {"question": "What is the difference between passive SFT and active MES on an outdated scan?", "options": ["SFT blocks the label, and MES only logs it", "Both watch spindle hours, not orders", "SFT logs the scan but will not stop an outdated label; MES checks the live revision and blocks invalid labels", "SCADA sequences the customer order"], "answer": 2, "explanation": "SFT is passive. MES is active and blocks invalid labels. SCADA watches equipment, not customer orders."}, {"question": "Which statement about an integrated suite is accurate?", "options": ["It always uses one literal shared database", "One vendor family is accountable for moving data, typically through connectors across separate databases", "It removes the need for system-of-record rules", "It is the same thing as a Unified Namespace"], "answer": 1, "explanation": "An integrated suite usually connects separate underlying databases through vendor-maintained connectors. Clear system-of-record rules still matter."}, {"question": "What is a Unified Namespace?", "options": ["The System of Record for orders", "An event-driven transport pattern; ERP still owns orders and MES still owns execution", "A barcode label standard", "A licensing model"], "answer": 1, "explanation": "A UNS is transport, never a System of Record. It is useful in multi-line automated factories and often overkill for a small single-cell shop."}, {"question": "What is the number-one shop-floor rule for IT/OT networks?", "options": ["Stop the cell whenever the office link drops", "Local cell and MES execution must keep running if the WAN or office link drops", "Send machine telemetry inbound into the controllers", "Patch CNC controllers on the same monthly cycle as office PCs"], "answer": 1, "explanation": "Keep released batches, CNC programs, and scan queues inside the shop boundary so production continues if the office link drops."}], "total_duration": 409.32, "audio_engine": "edge-tts, voice en-US-AndrewNeural, rate -4%"};
+</script>
+<script src="scorm-api.js"></script>
+<script>
+(function(){
+const M = window.MODULE;
+const SLIDES = M.slides, N = SLIDES.length;
+const $ = (id) => document.getElementById(id);
+const audio = $("audio");
+const state = { idx: 0, view: "slide", role: M.role_tracks[0].id, speed: 1, auto: false, transcript: false, visited: new Set([0]),
+  quiz: { q: 0, answers: [], locked: false, done: false, score: 0 } };
+const L = window.SCORM || null;
+
+function fmt(t){ if(!isFinite(t)) t = 0; const m = Math.floor(t/60), s = Math.floor(t%60); return m + ":" + String(s).padStart(2,"0"); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function glossColor(term){ const g = M.glossary.find(x => x.term === term); return g ? g.color : "#94A3B8"; }
+
+/* tracks */
+const tracksEl = $("tracks");
+M.role_tracks.forEach(t => { const b = document.createElement("button"); b.className = "track"; b.textContent = t.label; b.dataset.role = t.id; b.onclick = () => { state.role = t.id; renderTracks(); renderTake(); }; tracksEl.appendChild(b); });
+function renderTracks(){ [...tracksEl.querySelectorAll(".track")].forEach(b => b.classList.toggle("on", b.dataset.role === state.role)); }
+function roleLabel(){ return M.role_tracks.find(t => t.id === state.role).label; }
+
+/* nav */
+const nav = $("nav");
+SLIDES.forEach((s,i) => { const b = document.createElement("button"); b.className = "navitem"; b.dataset.i = i; b.innerHTML = '<span class="n">0' + (i+1) + '</span><span>' + esc(s.title) + '</span>'; b.onclick = () => go(i); nav.appendChild(b); });
+const qn = document.createElement("button"); qn.className = "navitem"; qn.dataset.i = "quiz"; qn.innerHTML = '<span class="n">✓</span><span>Knowledge Check &amp; Certificate</span>'; qn.onclick = () => showQuiz(); nav.appendChild(qn);
+const foot = document.createElement("div"); foot.className = "foot"; foot.textContent = "Narration " + fmt(M.total_duration || 0) + " · Pass mark " + M.pass_mark_percent + "%"; nav.appendChild(foot);
+function renderNav(){ [...nav.querySelectorAll(".navitem")].forEach(b => { const i = b.dataset.i; const active = (state.view === "slide" && String(state.idx) === i) || (state.view !== "slide" && i === "quiz"); b.classList.toggle("on", active); if (i !== "quiz") b.classList.toggle("done", state.visited.has(+i) && !active); }); }
+
+/* slide */
+function renderSlide(){
+  const s = SLIDES[state.idx];
+  const accent = s.badge_color || "#00A0DC";
+  const chips = s.glossary_terms.map(t => '<button class="chip" data-term="' + esc(t) + '"><i style="background:' + glossColor(t) + '"></i>' + esc(t) + '</button>').join("");
+  $("stage").innerHTML = '<div class="slide" style="--accent:' + accent + '">' +
+    '<div class="panel" id="lpanel"><span class="badge" style="background:' + accent + '">' + esc(s.domain_badge) + '</span>' +
+    '<h1>' + esc(s.title) + '</h1><div class="slideno">SLIDE ' + (state.idx+1) + ' OF ' + N + '</div>' +
+    '<ul class="kp">' + s.key_points.map(k => '<li>' + esc(k) + '</li>').join("") + '</ul>' +
+    '<div class="terms"><div class="lbl">Glossary terms · click to open</div><div class="chips">' + chips + '</div></div></div>' +
+    '<div class="fig"><div class="figbox" id="figbox"><img src="' + s.visual_src + '" alt="' + esc(s.visual_caption) + '"></div>' +
+    '<div class="cap">' + esc(s.visual_caption) + '</div>' +
+    '<div class="transcript' + (state.transcript ? "" : " hidden") + '" id="transcript"><div class="lbl">Spoken transcript</div><p>' + esc(s.narration_script) + '</p></div></div></div>';
+  const lp = $("lpanel"); if (lp.scrollHeight > lp.clientHeight + 1) { lp.classList.add("compact"); } if (lp.scrollHeight > lp.clientHeight + 1) { lp.classList.add("compact2"); }
+  $("figbox").onclick = () => { $("lbImg").src = s.visual_src; $("lb").classList.add("on"); };
+  [...$("stage").querySelectorAll(".chip")].forEach(c => c.onclick = () => openGlossary(c.dataset.term));
+}
+function renderTake(){
+  const t = $("take");
+  if (state.view !== "slide") { const s = SLIDES[N-1]; t.innerHTML = '<span class="who">' + esc(roleLabel()) + '</span><span class="txt">' + esc(s.role_takeaways[state.role]) + '</span>'; return; }
+  const s = SLIDES[state.idx];
+  t.innerHTML = '<span class="who">Takeaway · ' + esc(roleLabel()) + '</span><span class="txt">' + esc(s.role_takeaways[state.role]) + '</span>';
+}
+function renderProgress(){
+  let p = state.visited.size / N;
+  if (state.quiz.done) p = 1;
+  $("progressBar").style.width = Math.round(p*100) + "%";
+}
+
+function loadAudio(){
+  const s = SLIDES[state.idx];
+  audio.src = s.audio_src; audio.playbackRate = state.speed;
+  $("scrub").value = 0; updateTime();
+}
+function go(i, play){
+  if (i < 0 || i >= N) return;
+  const wasPlaying = !audio.paused || play;
+  audio.pause();
+  state.view = "slide"; state.idx = i; state.visited.add(i);
+  renderSlide(); renderTake(); renderNav(); renderProgress(); loadAudio();
+  $("player").classList.remove("quizmode"); $("take").classList.remove("quizmode");
+  if (L) L.setLocation("slide-" + (i+1));
+  if (wasPlaying) audio.play().catch(()=>{});
+}
+
+/* player */
+function updateTime(){ $("timeLbl").textContent = fmt(audio.currentTime) + " / " + fmt(audio.duration || SLIDES[state.idx].duration || 0); if (audio.duration) $("scrub").value = Math.round(audio.currentTime / audio.duration * 1000); }
+function setPlayIcon(){ $("playBtn").textContent = audio.paused ? "▶" : "❚❚"; }
+$("playBtn").onclick = () => { if (state.view !== "slide") return; if (audio.paused) audio.play().catch(()=>{}); else audio.pause(); };
+audio.onplay = setPlayIcon; audio.onpause = setPlayIcon; audio.ontimeupdate = updateTime; audio.onloadedmetadata = updateTime;
+audio.onended = () => { setPlayIcon(); if (state.auto) { if (state.idx < N-1) go(state.idx+1, true); else showQuiz(); } };
+$("scrub").oninput = (e) => { if (audio.duration) audio.currentTime = e.target.value / 1000 * audio.duration; };
+$("prevBtn").onclick = () => { if (state.view !== "slide") { go(N-1); } else go(state.idx-1); };
+$("nextBtn").onclick = () => { if (state.view !== "slide") return; if (state.idx < N-1) go(state.idx+1); else showQuiz(); };
+[...$("speed").children].forEach(b => { b.onclick = () => { state.speed = parseFloat(b.dataset.s); audio.playbackRate = state.speed; renderSpeed(); }; });
+function renderSpeed(){ [...$("speed").children].forEach(b => b.classList.toggle("on", parseFloat(b.dataset.s) === state.speed)); }
+$("autoSw").onclick = () => { state.auto = !state.auto; $("autoSw").classList.toggle("on", state.auto); };
+$("transcriptBtn").onclick = () => { state.transcript = !state.transcript; $("transcriptBtn").classList.toggle("on", state.transcript); const t = $("transcript"); if (t) t.classList.toggle("hidden", !state.transcript); };
+document.addEventListener("keydown", (e) => { if (e.target.tagName === "INPUT") return; if (e.code === "Space" && state.view === "slide") { e.preventDefault(); $("playBtn").click(); } if (e.key === "Escape") { closeGlossary(); $("lb").classList.remove("on"); } });
+$("lb").onclick = () => $("lb").classList.remove("on");
+
+/* glossary */
+const gl = $("glossaryList");
+M.glossary.forEach(g => { const d = document.createElement("div"); d.className = "gterm"; d.id = "g-" + g.term.replace(/[^a-z0-9]/gi, "_"); d.style.borderLeftColor = g.color;
+  d.innerHTML = '<h3>' + esc(g.term) + '</h3><p>' + esc(g.definition) + '</p><div class="ex"><b>In the shop:</b> ' + esc(g.example) + '</div>'; gl.appendChild(d); });
+function openGlossary(term){ $("drawer").classList.add("on"); $("scrim").classList.add("on"); [...gl.children].forEach(c => c.classList.remove("focus"));
+  if (term) { const el = $("g-" + term.replace(/[^a-z0-9]/gi, "_")); if (el) { el.classList.add("focus"); el.scrollIntoView({block:"start"}); } } }
+function closeGlossary(){ $("drawer").classList.remove("on"); $("scrim").classList.remove("on"); }
+$("glossaryBtn").onclick = () => openGlossary(); $("drawerClose").onclick = closeGlossary; $("scrim").onclick = closeGlossary;
+
+/* quiz */
+function showQuiz(){
+  audio.pause(); $("player").classList.add("quizmode"); $("take").classList.add("quizmode"); state.view = state.quiz.done ? "done" : "quiz";
+  if (state.quiz.done) renderDone(); else renderQuiz();
+  renderTake(); renderNav(); renderProgress();
+  if (L) L.setLocation(state.quiz.done ? "complete" : "quiz");
+}
+function renderQuiz(){
+  state.view = "quiz";
+  const Q = M.quiz, q = state.quiz, item = Q[q.q];
+  const dots = Q.map((_,i) => { let c = ""; if (i < q.answers.length) c = q.answers[i].correct ? "ok" : "bad"; else if (i === q.q) c = "cur"; return '<span class="' + c + '"></span>'; }).join("");
+  const chosen = q.answers[q.q];
+  const opts = item.options.map((o,i) => { let c = ""; if (chosen) { if (i === item.answer) c = "correct"; else if (i === chosen.choice) c = "wrong"; } return '<button class="opt ' + c + '" data-i="' + i + '"' + (chosen ? " disabled" : "") + '><span class="k">' + "ABCD"[i] + '</span><span>' + esc(o) + '</span></button>'; }).join("");
+  let fb = "";
+  if (chosen) fb = '<div class="feedback ' + (chosen.correct ? "ok" : "bad") + '"><b>' + (chosen.correct ? "Correct. " : "Not quite. ") + '</b>' + esc(item.explanation) + '</div>';
+  $("stage").innerHTML = '<div class="quiz"><div class="kicker">Module 1 · Knowledge Check</div><h1>Check what you learned</h1><div class="sub">Five questions · instant feedback · ' + M.pass_mark_percent + '% to pass</div>' +
+    '<div class="qdots">' + dots + '</div><div class="qnum">QUESTION ' + (q.q+1) + ' OF ' + Q.length + '</div><div class="qtext">' + esc(item.question) + '</div>' +
+    '<div class="opts">' + opts + '</div>' + fb +
+    '<div class="qactions"><button class="primary" id="qNext"' + (chosen ? "" : " disabled") + '>' + (q.q === Q.length-1 ? "See results" : "Next question") + '</button></div></div>';
+  [...$("stage").querySelectorAll(".opt")].forEach(b => b.onclick = () => { const c = +b.dataset.i; q.answers[q.q] = { choice: c, correct: c === item.answer }; renderQuiz(); });
+  $("qNext").onclick = () => { if (q.q < Q.length-1) { q.q++; renderQuiz(); } else finishQuiz(); };
+}
+function finishQuiz(){
+  const q = state.quiz; q.done = true; q.score = q.answers.filter(a => a && a.correct).length;
+  const pct = Math.round(q.score / M.quiz.length * 100);
+  if (L) L.report(pct, pct >= M.pass_mark_percent);
+  state.view = "done"; renderDone(); renderNav(); renderProgress();
+  if (L) L.setLocation("complete");
+}
+function renderDone(){
+  const q = state.quiz, pct = Math.round(q.score / M.quiz.length * 100), pass = pct >= M.pass_mark_percent;
+  const date = new Date().toLocaleDateString("en-US", { year:"numeric", month:"long", day:"numeric" });
+  const review = M.quiz.map((item,i) => { const a = q.answers[i] || {}; return '<div class="rv"><span class="m ' + (a.correct ? "ok" : "bad") + '">' + (a.correct ? "✓" : "✕") + '</span><span><b>' + esc(item.question) + '</b><br>' + esc(item.explanation) + '</span></div>'; }).join("");
+  const lms = L ? '<div class="lmsnote">' + esc(L.statusText()) + '</div>' : "";
+  $("stage").innerHTML = '<div class="done-wrap"><div class="cert' + (pass ? "" : " fail") + '"><div class="seal">' + (pass ? "✓" : "↻") + '</div>' +
+    '<div class="kicker">' + (pass ? "Certificate of Completion" : "Module Result") + '</div><h2>Module 1 · Software Architecture & How Systems Connect</h2>' +
+    '<p class="course">Software Ecosystem of the Woodworking Industry · Volume II<br>Track: ' + esc(roleLabel()) + '</p>' +
+    '<div class="score">' + q.score + ' / ' + M.quiz.length + '</div><br><span class="status">' + (pass ? "Passed · " + pct + "%" : "Not yet passed · " + pct + "%") + '</span>' +
+    '<div class="meta">' + date + '<br>' + (pass ? "You can explain ISA-95 layers, the ten Software Application classes, suite versus best-of-breed, integration patterns, and IT/OT zones." : "Review the explanations, then try again. " + M.pass_mark_percent + "% is needed to pass.") + '</div>' + lms + '</div>' +
+    '<div class="review"><h3>Answer review</h3>' + review + '<div class="acts"><button class="secondary" id="retryBtn">Retake quiz</button><button class="secondary" id="reviewBtn">Review slides</button><button class="secondary" id="glossBtn2">Open glossary</button></div></div></div>';
+  $("retryBtn").onclick = () => { state.quiz = { q: 0, answers: [], locked: false, done: false, score: 0 }; state.view = "quiz"; renderQuiz(); renderNav(); };
+  $("reviewBtn").onclick = () => go(0);
+  $("glossBtn2").onclick = () => openGlossary();
+}
+
+/* init */
+renderTracks(); renderSpeed();
+const start = (L && L.getLocation()) || "";
+go(0);
+if (/^slide-\d$/.test(start)) { const i = +start.slice(6) - 1; if (i > 0 && i < N) go(i); }
+window.PILOT = { state, go, showQuiz, openGlossary, closeGlossary, renderQuiz, answer: (c) => { const b = $("stage").querySelectorAll(".opt")[c]; if (b) b.click(); }, next: () => { const b = $("qNext"); if (b) b.click(); } };
+})();
+</script>
+</body>
+</html>
